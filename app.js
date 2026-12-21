@@ -90,13 +90,16 @@ async function tmdb(path, params={}){
 async function fromTmdb(f){
   let r = (await tmdb('search/movie', {query:f.name, ...(f.year ? {primary_release_year:f.year} : {})})).results;
   if(!r.length && f.year) r = (await tmdb('search/movie', {query:f.name})).results.filter(x => Math.abs(parseInt(x.release_date)-f.year) <= 1);
-  const hit = r.find(x => norm(x.title) === norm(f.name) || norm(x.original_title) === norm(f.name)) || r[0];
+  const hit = r.find(x => norm(x.title) === norm(f.name) || norm(x.original_title||'') === norm(f.name)) || r[0];
   if(!hit) return fromWiki(f);
-  const d = await tmdb('movie/'+hit.id, {append_to_response:'credits'});
-  return {img:d.poster_path ? 'https://image.tmdb.org/t/p/w500'+d.poster_path : '', text:d.overview||'', page:'https://www.themoviedb.org/movie/'+d.id, src:'tmdb', facts:1,
+  const d = await tmdb('movie/'+hit.id, {append_to_response:'credits,videos'});
+  const tr = (d.videos?.results||[]).filter(v => v.site === 'YouTube' && v.type === 'Trailer').sort((a,b) => (b.official||0)-(a.official||0))[0];
+  const w = d.poster_path && d.overview ? null : await fromWiki(f).catch(() => null);
+  return {img:d.poster_path ? 'https://image.tmdb.org/t/p/w500'+d.poster_path : w?.img||'', text:d.overview||w?.text||'', trailer:tr?.key||'', score:d.vote_count >= 20 ? Math.round(d.vote_average*10)/10 : 0, page:'https://www.themoviedb.org/movie/'+d.id, src:'tmdb', facts:1,
     min:d.runtime||0, dir:(d.credits?.crew||[]).filter(c => c.job === 'Director').map(c => c.name).slice(0,3), gen:genresOf(d.genres.map(g => g.name)), t:Date.now()};
 }
-const stale = m => !m || (m.none && Date.now()-m.t > 12096e5);
+// Wikipedia results stay on screen until TMDB ones replace them.
+const stale = m => !m || (m.none && Date.now()-m.t > 12096e5) || !!(P.tmdb && m.src !== 'tmdb' && !m.tried);
 let front = [], running = 0, pausedUntil = 0, gen = 0;
 const busy = new Set(), fails = new Map();
 function want(ids){ front = [...new Set([...ids, ...front])].filter(id => stale(M.get(id))).slice(0,60); pump(); }
@@ -112,12 +115,13 @@ async function worker(){
     busy.add(f.id); const g = gen;
     try{
       const m = P.tmdb ? await fromTmdb(f) : await fromWiki(f);
+      if(P.tmdb && m.src !== 'tmdb') m.tried = 1;
       if(g === gen){ await putMeta(f.id, m); if(!m.facts) wantFacts(f.id, m); onMeta(f.id); }
     }catch(e){
-      if(e.status === 401 && P.tmdb){ P.tmdb = ''; savePrefs(); toast('TMDB rejected the key. Using Wikipedia.'); }
+      if(e.status === 401 && P.tmdb){ P.tmdb = ''; savePrefs(); if(view === 'you') drawYou(); toast('TMDB rejected the key. Using Wikipedia.'); }
       else if(navigator.onLine !== false){
         const n = (fails.get(f.id)||0)+1; fails.set(f.id, n);
-        if(n >= 3 && !e.wait) M.set(f.id, {none:true, t:Date.now()}); // skip until next start
+        if(n >= 3 && !e.wait) M.set(f.id, {...(M.get(f.id)||{none:true}), t:Date.now(), tried:1}); // skip until next start
         pausedUntil = Date.now() + Math.min(e.wait||3000*n, 120000);
       }
     }finally{ busy.delete(f.id); }
@@ -127,7 +131,7 @@ async function worker(){
 let metaT = 0;
 function onMeta(id){
   const f = byId(id); if(!f) return;
-  document.querySelectorAll('[data-pt]').forEach(el => { if(el.dataset.pt === id && !el.classList.contains('has')) el.outerHTML = tile(f, el.dataset.eager); });
+  document.querySelectorAll('[data-pt]').forEach(el => { if(el.dataset.pt === id && el.dataset.src !== img(f)) el.outerHTML = tile(f, el.dataset.eager, el.dataset.big); });
   if(cur && cur.id === id && !spinning) paint(cur);
   if($('filmSheet').open && $('filmSheet').dataset.id === id) drawFilm(f);
   clearTimeout(metaT); metaT = setTimeout(() => { if(view === 'you') drawYou(); if($('filterSheet').open) drawFilters(); }, 400);
@@ -137,9 +141,10 @@ function onMeta(id){
 function hue(s){ let h=0; for(const c of s) h=(h*31+c.charCodeAt(0))>>>0; return h; }
 function colors(f){ const h=hue(f.name+f.year), a=h%360, b=(a+40+(h>>9)%80)%360; return `--c1:hsl(${a} 40% 20%);--c2:hsl(${b} 50% 42%)`; }
 const img = f => { const u = M.get(f.id)?.img||''; return /^https:\/\/(upload\.wikimedia\.org|image\.tmdb\.org)\//.test(u) ? u : ''; };
-function tile(f, eager){
-  const u = img(f);
-  return `<span class="pt${u?' has':''}" data-pt="${esc(f.id)}"${eager?' data-eager="1"':''} style="${colors(f)}"><span class="fb">${esc(f.name)}</span>${u?`<img src="${esc(u)}" alt="" crossorigin="anonymous" ${eager?'':'loading="lazy"'} decoding="async">`:''}</span>`;
+const small = u => u.replace('.org/t/p/w500/', '.org/t/p/w342/');
+function tile(f, eager, big){
+  const src = img(f), u = big ? src : small(src);
+  return `<span class="pt${u?' has':''}" data-pt="${esc(f.id)}" data-src="${esc(src)}"${eager?' data-eager="1"':''}${big?' data-big="1"':''} style="${colors(f)}"><span class="fb">${esc(f.name)}</span>${u?`<img src="${esc(u)}" alt="" crossorigin="anonymous" ${eager?'':'loading="lazy"'} decoding="async">`:''}</span>`;
 }
 document.addEventListener('error', e => { if(e.target.matches?.('.pt img')){ e.target.parentNode.classList.remove('has'); e.target.remove(); } }, true);
 const dur = m => !m ? '' : m < 60 ? `${m} min` : `${Math.floor(m/60)} h${m%60 ? ` ${m%60} min` : ''}`;
@@ -162,8 +167,8 @@ function paint(f, spin){
     $('hero').innerHTML = `<div class="hero empty"><h1>${filtered ? 'Nothing matches' : S.films.length ? 'All caught up' : 'No films yet'}</h1><p>${filtered ? 'No unwatched films fit these filters.' : S.films.length ? 'You have watched everything on your list.' : 'Import your Letterboxd list to start.'}</p><button class="btn" data-act="${filtered?'clearFilters':'goImport'}">${filtered?'Clear filters':'Import a list'}</button></div>`;
     return;
   }
-  const u = img(f);
-  $('hero').innerHTML = `<button class="hero${spin?' spin':''}" data-act="film" aria-label="${esc(f.name)}, open details" style="${colors(f)}"><span class="bd${u?' img':''}"${u?` style="--img:url('${esc(u.replace(/['()\\\s]/g, c => '%'+c.charCodeAt(0).toString(16).padStart(2,'0')))}')"`:''}></span>${tile(f,1)}<h1>${esc(f.name)}</h1><span class="facts">${spin?'':esc(facts(f))}</span></button>`;
+  const u = small(img(f));
+  $('hero').innerHTML = `<button class="hero${spin?' spin':''}" data-act="film" aria-label="${esc(f.name)}, open details" style="${colors(f)}"><span class="bd${u?' img':''}"${u?` style="--img:url('${esc(u.replace(/['()\\\s]/g, c => '%'+c.charCodeAt(0).toString(16).padStart(2,'0')))}')"`:''}></span>${tile(f,1,!spin)}<h1>${esc(f.name)}</h1><span class="facts">${spin?'':esc(facts(f))}</span></button>`;
 }
 function setPick(f){ cur = f; paint(f); want([f.id]); S.history = [{id:f.id,t:Date.now()}, ...S.history.filter(h => h.id !== f.id)].slice(0,30); save(); }
 const rnd = a => a[Math.floor(Math.random()*a.length)];
@@ -176,7 +181,7 @@ async function shuffle(){
     spinning = true;
     const ready = all.filter(img), reel = ready.length > 5 ? ready : all;
     const strip = Array.from({length:12}, () => rnd(reel));
-    await Promise.race([wait(350), Promise.all([...strip, pick].filter(img).map(f => { const i = new Image(); i.crossOrigin = 'anonymous'; i.src = img(f); return i.decode().catch(()=>{}); }))]);
+    await Promise.race([wait(350), Promise.all([...strip, pick].filter(img).map(f => { const i = new Image(); i.crossOrigin = 'anonymous'; i.src = f === pick ? img(f) : small(img(f)); return i.decode().catch(()=>{}); }))]);
     for(let i=0;i<strip.length;i++){ paint(strip[i], true); await wait(45 + (i/strip.length)**3*240); }
     spinning = false;
   }
@@ -194,13 +199,13 @@ function drawFilm(f){
   const lb = /^https:\/\//.test(f.uri) ? f.uri : `https://letterboxd.com/search/films/${encodeURIComponent(f.name)}/`;
   const d = $('filmSheet'); d.dataset.id = f.id;
   const line = [f.year, dur(m?.min)].filter(Boolean).join(', ');
-  d.innerHTML = `<div class="sheet"><div class="film">${tile(f,1)}<div><h2>${esc(f.name)}</h2>${line?`<p>${esc(line)}</p>`:''}${m?.dir?.length?`<p>Directed by ${esc(m.dir.join(', '))}</p>`:''}</div>
+  d.innerHTML = `<div class="sheet"><div class="film">${tile(f,1,1)}<div><h2>${esc(f.name)}</h2>${line?`<p>${esc(line)}</p>`:''}${m?.score?`<p>${m.score} out of 10 on TMDB</p>`:''}${m?.dir?.length?`<p>Directed by ${esc(m.dir.join(', '))}</p>`:''}</div>
     <button class="close" data-act="close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
     ${m?.gen?.length?`<div class="tags">${m.gen.map(g=>`<span>${esc(g)}</span>`).join('')}</div>`:''}
     <p class="desc">${m?.text ? esc(m.text) : m ? 'No description found for this film. Try the Letterboxd link below.' : navigator.onLine===false ? 'Connect to the internet to load the description.' : 'Loading description…'}</p>
     ${m?.page?`<p class="src">From <a href="${esc(m.page)}" target="_blank" rel="noopener">${m.src==='tmdb'?'TMDB':'Wikipedia'}</a></p>`:''}
     <div class="actions"><button class="btn${isW(f.id)?' on':' pri'}" data-act="toggle">${isW(f.id)?'Watched':'Mark as watched'}</button><button class="btn" data-act="share">Share</button></div>
-    <div class="links"><a href="https://www.justwatch.com/${region()}/search?q=${encodeURIComponent(f.name)}" target="_blank" rel="noopener">Where to watch</a><a href="https://www.youtube.com/results?search_query=${q}+trailer" target="_blank" rel="noopener">Trailer</a><a href="${esc(lb)}" target="_blank" rel="noopener">Letterboxd</a></div></div>`;
+    <div class="links"><a href="https://www.justwatch.com/${region()}/search?q=${encodeURIComponent(f.name)}" target="_blank" rel="noopener">Where to watch</a><a href="${/^[\w-]{6,20}$/.test(m?.trailer||'') ? 'https://www.youtube.com/watch?v='+m.trailer : `https://www.youtube.com/results?search_query=${q}+trailer`}" target="_blank" rel="noopener">Trailer</a><a href="${esc(lb)}" target="_blank" rel="noopener">Letterboxd</a></div></div>`;
 }
 function openFilm(f){ drawFilm(f); want([f.id]); if(!$('filmSheet').open) $('filmSheet').showModal(); $('filmSheet').scrollTop = 0; }
 async function share(f){
@@ -260,7 +265,7 @@ function drawYou(){
   $('metaNote').textContent = got < S.films.length ? `Loading ${got} of ${S.films.length} films. You can keep using the app.` : `Posters found for ${pics} of ${S.films.length} films.`;
   $('metaBar').hidden = got >= S.films.length; $('metaBar').firstElementChild.style.width = (S.films.length ? got/S.films.length*100 : 0)+'%';
   document.querySelectorAll('[data-theme-set]').forEach(b => b.setAttribute('aria-pressed', b.dataset.themeSet === P.theme));
-  if(document.activeElement !== $('tmdb')) $('tmdb').value = P.tmdb;
+  $('keyForm').hidden = !!P.tmdb; $('keyOn').hidden = !P.tmdb;
 }
 function applyTheme(){ if(P.theme) document.documentElement.dataset.theme = P.theme; else delete document.documentElement.dataset.theme;
   const dark = P.theme ? P.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; document.querySelector('meta[name=theme-color]').content = dark ? '#0f0f10' : '#f4f3f0'; }
@@ -300,20 +305,31 @@ function setFilms(list){
   save(); cur=null; F.decade=F.genre=F.len=''; drawFilters(); go('pick'); shuffle(); pump();
   toast(`${list.length} films loaded`);
 }
-function loadJSZip(){
-  return window.JSZip ? Promise.resolve() : new Promise((ok,no)=>{ const s=document.createElement('script');
-    s.src='vendor/jszip.min.js'; s.onload=ok; s.onerror=()=>no(new Error('Could not load the zip reader. Try watchlist.csv instead.')); document.head.appendChild(s); });
+/* Reads one file out of a zip with the browser's own inflate. */
+async function unzip(file, want){
+  const buf = await file.arrayBuffer(), v = new DataView(buf), dec = new TextDecoder();
+  let e = buf.byteLength-22; while(e >= 0 && v.getUint32(e,true) !== 0x06054b50) e--;
+  if(e < 0) throw new Error('This zip file looks damaged. Download it again.');
+  let p = v.getUint32(e+16,true);
+  for(let n = v.getUint16(e+10,true); n--;){
+    const len = v.getUint16(p+28,true), name = dec.decode(new Uint8Array(buf, p+46, len));
+    if(want.test(name)){
+      const method = v.getUint16(p+10,true), size = v.getUint32(p+20,true), at = v.getUint32(p+42,true);
+      const data = new Uint8Array(buf, at+30+v.getUint16(at+26,true)+v.getUint16(at+28,true), size);
+      if(!method) return dec.decode(data);
+      if(!window.DecompressionStream) throw new Error('This browser cannot open zips. Unzip it and pick watchlist.csv.');
+      return new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
+    }
+    p += 46+len+v.getUint16(p+30,true)+v.getUint16(p+32,true);
+  }
+  throw new Error('No watchlist.csv inside this zip.');
 }
 async function handleFile(file){
   if(!file) return;
   try{
     let txt;
     if(/\.zip$/i.test(file.name) || file.type.includes('zip')){
-      toast('Reading zip…'); await loadJSZip();
-      const z=await JSZip.loadAsync(file);
-      const e=Object.values(z.files).find(f=>/(^|\/)watchlist\.csv$/i.test(f.name));
-      if(!e) throw new Error('No watchlist.csv inside this zip.');
-      txt=await e.async('string');
+      txt = await unzip(file, /^(?!.*(deleted|orphaned)\/).*watchlist\.csv$/i);
     } else txt=await file.text();
     setFilms(filmsFromCSV(txt));
   }catch(err){ toast(err.message||'Could not read that file'); }
@@ -351,12 +367,21 @@ $('addPaste').addEventListener('click', () => {
   const add = $('paste').value.split(/\n/).map(s=>s.trim()).filter(Boolean).map(l=>{ const m=l.match(/^(.*?)[\s,]*\(?((?:18|19|20)\d\d)\)?\s*$/); return m&&m[1]?mk(m[1].trim(),m[2],''):mk(l,null,''); });
   if(add.length){ $('paste').value=''; setFilms([...(S.sample?[]:S.films), ...add]); }
 });
-$('saveTmdb').addEventListener('click', async () => {
-  const old = P.tmdb; P.tmdb = $('tmdb').value.trim();
-  if(P.tmdb === old) return;
-  if(P.tmdb) try{ await tmdb('authentication'); }catch(e){ P.tmdb = old; toast(e.status === 401 ? 'TMDB does not accept this key' : 'Could not reach TMDB. Try again.'); return; }
-  savePrefs(); gen++; await clearMeta(); drawYou(); if(cur) paint(cur); pump(); toast(P.tmdb ? 'Key saved. Loading sharper posters.' : 'Key removed');
-});
+async function saveKey(){
+  const old = P.tmdb, key = $('tmdb').value.trim().replace(/^Bearer\s+/i,'');
+  if(key === old){ toast(key ? 'This key is already saved' : 'Paste your key first'); return; }
+  P.tmdb = key;
+  if(key){
+    $('saveTmdb').disabled = true;
+    try{ await tmdb('authentication'); }catch(e){ P.tmdb = old; toast(e.status === 401 ? 'TMDB does not accept this key' : 'Could not reach TMDB. Try again.'); return; }
+    finally{ $('saveTmdb').disabled = false; }
+  }
+  savePrefs(); gen++; pausedUntil = 0; fails.clear(); if(!key) await clearMeta();
+  $('tmdb').blur(); drawYou(); if(cur){ paint(cur); want([cur.id]); } pump(); toast(key ? 'Key saved. Loading sharp posters.' : 'Key removed');
+}
+$('saveTmdb').addEventListener('click', saveKey);
+$('tmdb').addEventListener('paste', () => setTimeout(saveKey));
+$('dropTmdb').addEventListener('click', () => { $('tmdb').value = ''; saveKey(); });
 let armed=false;
 $('reset').addEventListener('click', () => {
   if(!armed){ armed=true; $('reset').textContent='Tap again to clear'; setTimeout(()=>{armed=false; $('reset').textContent='Clear all data';},3000); return; }
