@@ -8,6 +8,8 @@ Shuffle your Letterboxd watchlist and pick tonight's film. Installable on iOS an
 2. On letterboxd.com, go to Settings, Data, Export your data.
 3. In the installed app, open Import and pick the .zip. The list stays on your device.
 
-Static files, no build step. Bump `VERSION` in `sw.js` with every change so installed apps update.
+Posters and descriptions come from Wikipedia and Wikidata, looked up by film title from the device. Users can add their own TMDB key in the app for sharper posters; it is stored only on their device. Never commit a key here.
 
-Not affiliated with Letterboxd.
+Static files, no build step. With every change bump `VERSION` and the `?v=` numbers in `sw.js` and `index.html` so installed apps update.
+
+This product uses the TMDB API but is not endorsed or certified by TMDB. Not affiliated with Letterboxd.

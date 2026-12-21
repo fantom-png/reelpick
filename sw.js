@@ -1,7 +1,8 @@
-// Bump VERSION whenever any file changes, so installed apps update.
-const VERSION = 'reelpick-1';
+// With every change bump VERSION here and the ?v= numbers here and in index.html, so installed apps update.
+const IMAGES = 'reelpick-images', MAX_IMAGES = 800;
+const VERSION = 'reelpick-2';
 const FILES = [
-  './', 'manifest.webmanifest', 'vendor/jszip.min.js',
+  './', 'app.css?v=2', 'app.js?v=2', 'manifest.webmanifest', 'vendor/jszip.min.js',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png',
   'fonts/inter-latin-wght-normal.woff2', 'fonts/inter-latin-ext-wght-normal.woff2',
   'fonts/instrument-serif-latin-400-normal.woff2', 'fonts/instrument-serif-latin-400-italic.woff2',
@@ -10,9 +11,15 @@ const FILES = [
 self.addEventListener('install', e => e.waitUntil(
   caches.open(VERSION).then(c => c.addAll(FILES.map(f => new Request(f, {cache: 'reload'})))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(
-  caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('reelpick-') && k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim())));
+  caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('reelpick-') && k !== VERSION && k !== IMAGES).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
-  if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
+  if (e.request.method !== 'GET') return;
+  const url = new URL(e.request.url);
+  if (/^(upload\.wikimedia\.org|image\.tmdb\.org)$/.test(url.hostname) && e.request.destination === 'image' && e.request.mode === 'cors') {
+    e.respondWith(poster(e.request));
+    return;
+  }
+  if (url.origin !== location.origin) return;
   if (e.request.mode === 'navigate') {
     // Network first, so a new version shows at once; cached copy when offline.
     e.respondWith(fetch(e.request).then(r => r.ok ? r : caches.match('./').then(c => c || r)).catch(() => caches.match('./')));
@@ -20,3 +27,15 @@ self.addEventListener('fetch', e => {
   }
   e.respondWith(caches.match(e.request).then(c => c || fetch(e.request)));
 });
+async function poster(req) {
+  const c = await caches.open(IMAGES), hit = await c.match(req.url);
+  if (hit) return hit;
+  const r = await fetch(req);
+  if (r.ok) {
+    c.put(req.url, r.clone()).then(async () => {
+      const keys = await c.keys();
+      if (keys.length > MAX_IMAGES) await Promise.all(keys.slice(0, keys.length - MAX_IMAGES).map(k => c.delete(k)));
+    }).catch(() => {});
+  }
+  return r;
+}

@@ -13,377 +13,95 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
-<style>
-@font-face{font-family:"Instrument Serif";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/instrument-serif-latin-ext-400-normal.woff2) format("woff2");unicode-range:U+0100-0130,U+0132-0151,U+0154-02BA,U+1E00-1E9F,U+1EF2-1EFF,U+20A0-20AB,U+20AD-20C0,U+2C60-2C7F,U+A720-A7FF}
-@font-face{font-family:"Instrument Serif";font-style:italic;font-weight:400;font-display:swap;src:url(fonts/instrument-serif-latin-ext-400-italic.woff2) format("woff2");unicode-range:U+0100-0130,U+0132-0151,U+0154-02BA,U+1E00-1E9F,U+1EF2-1EFF,U+20A0-20AB,U+20AD-20C0,U+2C60-2C7F,U+A720-A7FF}
-@font-face{font-family:Inter;font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/inter-latin-ext-wght-normal.woff2) format("woff2");unicode-range:U+0100-0130,U+0132-0151,U+0154-02BA,U+1E00-1E9F,U+1EF2-1EFF,U+20A0-20AB,U+20AD-20C0,U+2C60-2C7F,U+A720-A7FF}
-@font-face{font-family:"Instrument Serif";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/instrument-serif-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-@font-face{font-family:"Instrument Serif";font-style:italic;font-weight:400;font-display:swap;src:url(fonts/instrument-serif-latin-400-italic.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-@font-face{font-family:Inter;font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/inter-latin-wght-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-:root{color-scheme:light dark;
---bg:light-dark(#f4f3f0,#0f0f10);--card:light-dark(#ffffff,#18181a);--line:light-dark(#e2e0db,#2a2a2d);
---ink:light-dark(#141414,#f3f1ec);--mute:light-dark(#6b6a66,#8d8b86);--acc:#ff5a36;--acc-ink:#fff}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,sans-serif;overflow-x:clip;
-padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);-webkit-tap-highlight-color:transparent}
-main{max-width:560px;margin:0 auto;padding:20px 18px 64px}
-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
-.brand{font:400 30px/1 "Instrument Serif",Georgia,serif;letter-spacing:-.01em}
-.brand i{color:var(--acc)}
-.count{font-size:13px;color:var(--mute)}
-button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
-button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-
-.install{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:16px;font-size:14px}
-.install[hidden]{display:none}
-.install img{width:40px;height:40px;border-radius:10px;flex:none}
-.install p{flex:1;margin:0;color:var(--mute)}
-.install b{display:block;color:var(--ink);font-weight:600}
-.install .go{height:40px;padding:0 14px;border-radius:10px;background:var(--acc);color:var(--acc-ink);font-weight:600}
-.install .go[hidden]{display:none}
-.install .x{width:32px;height:40px;color:var(--mute);font-size:20px;line-height:1}
-
-/* poster */
-.poster{position:relative;aspect-ratio:2/3;max-height:62vh;width:100%;margin:0 auto;border-radius:22px;overflow:hidden;
-background:var(--c1,#222);color:#fff;display:flex;flex-direction:column;justify-content:flex-end;padding:26px 24px;
-box-shadow:0 24px 60px -24px rgba(0,0,0,.55);transition:background .5s}
-.poster::before{content:"";position:absolute;inset:0;background:
-radial-gradient(120% 80% at 85% 0%,var(--c2,#444) 0,transparent 60%),
-linear-gradient(180deg,transparent 35%,rgba(0,0,0,.55) 100%);transition:opacity .5s}
-.poster>*{position:relative}
-.poster .yr{font-size:14px;font-weight:600;opacity:.8;margin-bottom:6px;letter-spacing:.02em}
-.poster h1{font:400 clamp(38px,11vw,58px)/1.02 "Instrument Serif",Georgia,serif;margin:0;letter-spacing:-.015em;overflow-wrap:anywhere;
-text-wrap:balance}
-.poster .meta{margin-top:12px;font-size:13px;opacity:.75}
-.poster.spin h1{filter:blur(.6px);opacity:.85}
-.poster .big{position:absolute;top:18px;left:22px;font:italic 400 120px/1 "Instrument Serif",serif;opacity:.14}
-.poster.empty{background:var(--card);color:var(--ink);border:1px dashed var(--line);box-shadow:none;justify-content:center;text-align:center}
-.poster.empty::before{display:none}
-.poster.empty p{color:var(--mute);margin:10px 0 0}
-
-.actions{display:grid;grid-template-columns:1fr auto auto;gap:10px;margin-top:16px}
-.btn{height:56px;border-radius:16px;padding:0 20px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:8px;
-background:var(--card);border:1px solid var(--line);transition:transform .12s}
-.btn:active{transform:scale(.97)}
-.btn.pri{background:var(--acc);color:var(--acc-ink);border-color:var(--acc);font-size:17px}
-.btn.sq{width:56px;padding:0}
-.btn svg{width:22px;height:22px}
-.links{display:flex;gap:18px;justify-content:center;margin-top:14px;font-size:14px}
-.links a{color:var(--mute);text-decoration:none;border-bottom:1px solid var(--line);padding-bottom:1px}
-.links a:hover{color:var(--ink)}
-
-.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:22px -18px 0;padding:2px 18px}
-.chips::-webkit-scrollbar{display:none}
-.chip{flex:none;height:36px;padding:0 14px;border-radius:99px;border:1px solid var(--line);font-size:14px;color:var(--mute);background:transparent}
-.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-
-.tabs{display:flex;gap:4px;margin:30px 0 14px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px}
-.tabs button{flex:1;height:40px;border-radius:10px;font-size:14px;font-weight:500;color:var(--mute)}
-.tabs button[aria-selected=true]{background:var(--bg);color:var(--ink)}
-section[hidden]{display:none}
-.list{list-style:none;margin:0;padding:0}
-.list li{display:flex;align-items:center;gap:12px;padding:12px 2px;border-bottom:1px solid var(--line)}
-.dot{flex:none;width:34px;height:46px;border-radius:7px}
-.list .t{flex:1}
-.list .t b{display:block;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.list .t span{font-size:13px;color:var(--mute)}
-.list li.done .t b{text-decoration:line-through;color:var(--mute)}
-.mini{height:36px;padding:0 12px;border-radius:10px;border:1px solid var(--line);font-size:13px;color:var(--mute);flex:none}
-.mini.on{color:var(--acc);border-color:var(--acc)}
-input[type=search],textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
-textarea{min-height:120px;resize:vertical}
-.drop{display:block;border:1.5px dashed var(--line);border-radius:18px;padding:26px 18px;text-align:center;cursor:pointer;background:var(--card)}
-.drop.over{border-color:var(--acc)}
-.drop b{display:block;font-size:17px;margin-bottom:4px}
-.drop span{font-size:14px;color:var(--mute)}
-.steps{padding-left:20px;color:var(--mute);font-size:14px}
-.steps b{color:var(--ink);font-weight:600}
-.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
-.note{font-size:13px;color:var(--mute);margin:8px 0 0}
-h3{font-size:15px;margin:26px 0 8px}
-.empty-l{color:var(--mute);font-size:14px;padding:18px 0}
-.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;
-background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-size:14px;transition:.25s;pointer-events:none;z-index:9}
-.toast.show{opacity:1;transform:translate(-50%,0)}
-@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
-</style>
+<link rel="stylesheet" href="app.css?v=2">
 </head>
 <body>
 <main>
-  <header>
-    <div class="brand">Reel<i>pick</i></div>
-    <div class="count" id="count"></div>
-  </header>
-
-  <div class="install" id="install" hidden>
-    <img src="icons/icon-192.png" alt="">
-    <p><b>Install Reelpick</b><span id="installText"></span></p>
-    <button class="go" id="installGo" hidden>Install</button>
-    <button class="x" id="installX" aria-label="Dismiss">×</button>
-  </div>
-
-  <div class="poster" id="poster" aria-live="polite"></div>
-
-  <div class="actions">
-    <button class="btn pri" id="shuffle">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
-      Shuffle
-    </button>
-    <button class="btn sq" id="watched" title="Mark as watched" aria-label="Mark as watched">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
-    </button>
-    <button class="btn sq" id="back" title="Previous pick" aria-label="Previous pick">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
-    </button>
-  </div>
-  <div class="links" id="links"></div>
-
-  <div class="chips" id="chips" role="group" aria-label="Filter by decade"></div>
-
-  <div class="tabs" role="tablist">
-    <button role="tab" id="tab-history" aria-selected="true">Recent</button>
-    <button role="tab" id="tab-library" aria-selected="false">Watchlist</button>
-    <button role="tab" id="tab-import" aria-selected="false">Import</button>
-  </div>
-
-  <section id="p-history"><ul class="list" id="history"></ul></section>
-
-  <section id="p-library" hidden>
-    <input type="search" id="q" placeholder="Search your watchlist" aria-label="Search your watchlist">
-    <ul class="list" id="library"></ul>
+  <section id="v-pick">
+    <header>
+      <div class="brand">Reel<i>pick</i></div>
+      <button class="pill" id="openFilters"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M7 12h10M10 17h4"/></svg><span id="filterLabel">Filters</span></button>
+    </header>
+    <div class="install" id="install" hidden>
+      <img src="icons/icon-192.png" alt="">
+      <p><b>Install Reelpick</b><span id="installText"></span></p>
+      <button class="go" id="installGo" hidden>Install</button>
+      <button class="x" id="installX" aria-label="Dismiss">×</button>
+    </div>
+    <div id="hero"></div>
+    <div class="actions">
+      <button class="btn pri" id="shuffle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>Shuffle</button>
+      <button class="btn sq" id="watched" aria-label="Mark as watched"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button>
+      <button class="btn sq" id="back" aria-label="Previous pick"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
+    </div>
+    <div class="sub">
+      <button class="btn" id="details">Details</button>
+      <button class="btn" id="pick3">Pick 3</button>
+    </div>
   </section>
 
-  <section id="p-import" hidden>
-    <label class="drop" id="drop">
-      <input type="file" id="file" accept=".zip,.csv,text/csv,application/zip" hidden>
-      <b>Choose your Letterboxd export</b>
-      <span>The .zip as downloaded, or watchlist.csv</span>
-    </label>
-    <ol class="steps">
-      <li>Open <b>letterboxd.com</b> in a browser and sign in.</li>
-      <li>Go to <b>Settings → Data → Export your data</b>.</li>
-      <li>Pick the downloaded .zip here. Nothing leaves your device.</li>
-    </ol>
-    <h3>Or paste titles</h3>
-    <textarea id="paste" placeholder="One per line, e.g.&#10;Perfect Days (2023)&#10;In the Mood for Love, 2000"></textarea>
-    <div class="row">
-      <button class="btn" id="addPaste">Add titles</button>
+  <section id="v-list" hidden>
+    <header><h1 class="title">Watchlist</h1><span class="count" id="count"></span></header>
+    <div class="tools">
+      <input type="search" id="q" placeholder="Search title, director or genre" aria-label="Search your watchlist">
+      <div class="seg" id="seg" role="group" aria-label="Show">
+        <button data-seg="todo">To watch</button><button data-seg="done">Watched</button>
+      </div>
+      <div class="sortrow"><span id="shown"></span><button id="sort"></button></div>
+    </div>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <section id="v-you" hidden>
+    <header><h1 class="title">You</h1></header>
+    <div class="stats" id="stats"></div>
+    <div class="block">
+      <h2>Your Letterboxd list</h2>
+      <p id="srcNote"></p>
+      <label class="btn pri" id="drop"><input type="file" id="file" accept=".zip,.csv,text/csv,application/zip" style="position:absolute;width:1px;height:1px;opacity:0">Import export file</label>
+      <ol>
+        <li>Sign in at letterboxd.com in a browser.</li>
+        <li>Open Settings, then Data, then Export your data.</li>
+        <li>Pick the .zip here. Your list stays on this device.</li>
+      </ol>
+      <details><summary>Add titles by hand</summary>
+        <textarea id="paste" aria-label="Titles, one per line" placeholder="One per line, e.g.&#10;Perfect Days (2023)&#10;In the Mood for Love, 2000"></textarea>
+        <button class="btn" id="addPaste">Add titles</button>
+      </details>
+    </div>
+    <div class="block">
+      <h2>Posters and descriptions</h2>
+      <p id="metaNote"></p>
+      <div class="bar" id="metaBar"><i></i></div>
+      <details><summary>Get sharper posters with a TMDB key</summary>
+        <p style="margin-top:8px">Create a free key at <a href="https://www.themoviedb.org/settings/api" target="_blank" rel="noopener">themoviedb.org</a> and paste it here. It is stored only on this device.</p>
+        <input type="text" id="tmdb" aria-label="TMDB API key" placeholder="TMDB API key" autocomplete="off" autocapitalize="off" spellcheck="false">
+        <button class="btn" id="saveTmdb">Save key</button>
+      </details>
+    </div>
+    <div class="block">
+      <h2>Appearance</h2>
+      <div class="seg" id="theme" role="group" aria-label="Appearance"><button data-theme-set="">Auto</button><button data-theme-set="light">Light</button><button data-theme-set="dark">Dark</button></div>
+    </div>
+    <div class="block">
+      <h2>Data</h2>
+      <p>Removes your list and watched marks from this device.</p>
       <button class="btn" id="reset">Clear all data</button>
     </div>
-    <p class="note" id="srcNote"></p>
+    <div class="block"><p>Film data from Wikipedia (CC BY-SA) and Wikidata, or from TMDB if you add a key. This product uses the TMDB API but is not endorsed or certified by TMDB. Not affiliated with Letterboxd.</p></div>
   </section>
 </main>
-<div class="toast" id="toast"></div>
 
-<script>
-{
-const $ = id => document.getElementById(id);
-const KEY = 'reelpick.v1';
-const SAMPLE = [["Perfect Days",2023],["In the Mood for Love",2000],["Paris, Texas",1984],["Stalker",1979],["Aftersun",2022],["Chungking Express",1994],["The Apartment",1960],["Past Lives",2023],["Portrait of a Lady on Fire",2019],["Mulholland Drive",2001],["Seven Samurai",1954],["Lost in Translation",2003],["Burning",2018],["Before Sunrise",1995],["Cléo from 5 to 7",1962],["The Zone of Interest",2023],["Drive My Car",2021],["Spirited Away",2001],["Heat",1995],["Ida",2013]];
+<nav aria-label="Main"><div>
+  <button data-view="pick"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>Pick</button>
+  <button data-view="list"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="7" height="16" rx="1.5"/><rect x="14" y="4" width="7" height="16" rx="1.5"/></svg>Watchlist</button>
+  <button data-view="you"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>You</button>
+</div></nav>
 
-let S = load();
-let cur = null, spinning = false, decade = 'all';
-
-function load(){
-  try{ const d = JSON.parse(localStorage.getItem(KEY)); if(d && Array.isArray(d.films)) return d; }catch(e){}
-  return {films: SAMPLE.map(([n,y]) => mk(n,y,'')), watched:[], history:[], sample:true};
-}
-function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
-function mk(name, year, uri){ year = parseInt(year)||null; return {id:(uri||(name+'|'+(year||''))).toLowerCase(), name, year, uri}; }
-const esc = s => String(s??'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const byId = id => S.films.find(f => f.id === id);
-const isW = id => S.watched.includes(id);
-
-function hue(s){ let h=0; for(const c of s) h=(h*31+c.charCodeAt(0))>>>0; return h; }
-function colors(f){ const h=hue(f.name+f.year), a=h%360, b=(a+40+(h>>9)%80)%360;
-  return [`hsl(${a} 45% 22%)`, `hsl(${b} 70% 52%)`]; }
-
-function pool(){
-  return S.films.filter(f => !isW(f.id) && (decade==='all' || (f.year && Math.floor(f.year/10)*10 === +decade)));
-}
-
-function toast(m){ const t=$('toast'); t.textContent=m; t.classList.add('show'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('show'),1800); }
-
-function paint(f, spin){
-  const p=$('poster');
-  p.classList.toggle('spin', !!spin);
-  if(!f){
-    p.className='poster empty';
-    p.style.cssText='';
-    p.innerHTML = S.films.length
-      ? `<h1 style="font-size:40px">All caught up</h1><p>No unwatched films match this filter.</p>`
-      : `<h1 style="font-size:40px">No films yet</h1><p>Import your Letterboxd watchlist to start.</p>`;
-    $('links').innerHTML=''; return;
-  }
-  p.className='poster'+(spin?' spin':'');
-  const [c1,c2]=colors(f); p.style.setProperty('--c1',c1); p.style.setProperty('--c2',c2);
-  p.innerHTML = `<div class="big">${esc(f.name[0]||'')}</div>${f.year?`<div class="yr">${f.year}</div>`:''}<h1>${esc(f.name)}</h1>`
-    + (spin?'':`<div class="meta">${isW(f.id)?'Watched':'From your watchlist'}</div>`);
-  if(!spin){
-    const q=encodeURIComponent(f.name+(f.year?' '+f.year:''));
-    const lb = /^https:\/\//.test(f.uri) ? f.uri : `https://letterboxd.com/search/films/${encodeURIComponent(f.name)}/`;
-    $('links').innerHTML = `<a href="${esc(lb)}" target="_blank" rel="noopener">Letterboxd</a>`
-      + `<a href="https://www.justwatch.com/us/search?q=${q}" target="_blank" rel="noopener">Where to watch</a>`
-      + `<a href="https://www.youtube.com/results?search_query=${q}+trailer" target="_blank" rel="noopener">Trailer</a>`;
-  }
-}
-
-function shuffle(){
-  if(spinning) return;
-  const P = pool();
-  if(!P.length){ cur=null; paint(null); return; }
-  let choices = P.length>1 && cur ? P.filter(f=>f.id!==cur.id) : P;
-  const pick = choices[Math.floor(Math.random()*choices.length)];
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const done = () => { spinning=false; cur=pick; paint(pick);
-    S.history = [{id:pick.id,t:Date.now()}, ...S.history.filter(h=>h.id!==pick.id)].slice(0,30); save(); render(); };
-  if(reduce || P.length<2){ done(); return; }
-  spinning=true; let i=0, n=14+Math.floor(Math.random()*6);
-  const step = () => {
-    if(i++>=n){ done(); return; }
-    paint(P[Math.floor(Math.random()*P.length)], true);
-    setTimeout(step, 40 + (i/n)**3*260);
-  };
-  if(navigator.vibrate) try{navigator.vibrate(10)}catch(e){}
-  step();
-}
-
-function toggleW(id){
-  S.watched = isW(id) ? S.watched.filter(x=>x!==id) : [...S.watched, id];
-  save(); render(); if(cur && cur.id===id) paint(cur);
-}
-
-function chips(){
-  const ds=[...new Set(S.films.filter(f=>f.year).map(f=>Math.floor(f.year/10)*10))].sort((a,b)=>b-a);
-  if(decade!=='all' && !ds.includes(+decade)) decade='all';
-  $('chips').innerHTML = [['all','All'],...ds.map(d=>[String(d),`${d}s`])]
-    .map(([v,l])=>`<button class="chip" data-d="${v}" aria-pressed="${v===String(decade)}">${l}</button>`).join('');
-}
-
-function item(f, extra){
-  const [c1,c2]=colors(f);
-  return `<li class="${isW(f.id)?'done':''}"><span class="dot" style="background:linear-gradient(160deg,${c2},${c1})"></span>`
-   + `<span class="t"><b>${esc(f.name)}</b><span>${f.year||'—'}${extra?' · '+extra:''}</span></span>`
-   + `<button class="mini${isW(f.id)?' on':''}" data-w="${esc(f.id)}">${isW(f.id)?'Watched':'Mark watched'}</button></li>`;
-}
-function ago(t){ const m=Math.round((Date.now()-t)/60000); if(m<1)return'just now'; if(m<60)return m+' min ago'; const h=Math.round(m/60); if(h<24)return h+' h ago'; const d=Math.round(h/24); return d+(d>1?' days ago':' day ago'); }
-
-function render(){
-  const left = S.films.filter(f=>!isW(f.id)).length;
-  $('count').textContent = S.films.length ? `${left} of ${S.films.length} to watch` : '';
-  chips();
-  const H = S.history.map(h=>[byId(h.id),h.t]).filter(x=>x[0]);
-  $('history').innerHTML = H.length ? H.map(([f,t])=>item(f,ago(t))).join('') : `<li class="empty-l">Your picks will show up here.</li>`;
-  const q=$('q').value.trim().toLowerCase();
-  const L = S.films.filter(f=>!q || f.name.toLowerCase().includes(q) || String(f.year).includes(q))
-    .sort((a,b)=>isW(a.id)-isW(b.id) || a.name.localeCompare(b.name));
-  $('library').innerHTML = L.slice(0,400).map(f=>item(f)).join('') || `<li class="empty-l">No matches.</li>`;
-  $('srcNote').textContent = S.sample ? 'Showing a sample list. Import yours to replace it.' : `${S.films.length} films imported${S.importedAt?' on '+new Date(S.importedAt).toLocaleDateString():''}.`;
-}
-
-/* CSV */
-function parseCSV(txt){
-  const rows=[]; let r=[], f='', q=false;
-  txt = txt.replace(/^\uFEFF/,'');
-  for(let i=0;i<txt.length;i++){
-    const c=txt[i];
-    if(q){ if(c==='"'){ if(txt[i+1]==='"'){f+='"';i++;} else q=false; } else f+=c; }
-    else if(c==='"') q=true;
-    else if(c===','){ r.push(f); f=''; }
-    else if(c==='\n'||c==='\r'){ if(c==='\r'&&txt[i+1]==='\n') i++; r.push(f); rows.push(r); r=[]; f=''; }
-    else f+=c;
-  }
-  if(f||r.length){ r.push(f); rows.push(r); }
-  return rows.filter(x=>x.some(v=>v.trim()));
-}
-function filmsFromCSV(txt){
-  const rows=parseCSV(txt); if(!rows.length) return [];
-  const h=rows[0].map(x=>x.trim().toLowerCase());
-  const ni=h.indexOf('name'), yi=h.indexOf('year'), ui=h.findIndex(x=>x.includes('uri')||x==='url');
-  if(ni<0) throw new Error('No "Name" column found. Is this watchlist.csv?');
-  return rows.slice(1).map(r=>mk((r[ni]||'').trim(), r[yi], (r[ui]||'').trim())).filter(f=>f.name);
-}
-function setFilms(list, src){
-  const seen=new Set(); list=list.filter(f=>!seen.has(f.id)&&seen.add(f.id));
-  if(!list.length){ toast('No films found in that file'); return; }
-  const ids=new Set(list.map(f=>f.id));
-  S = {films:list, watched:S.sample?[]:S.watched.filter(i=>ids.has(i)), history:S.sample?[]:S.history.filter(h=>ids.has(h.id)), importedAt:Date.now()};
-  save(); cur=null; decade='all'; render(); paint(null); shuffle();
-  toast(`${list.length} films loaded`); tab('history');
-}
-function loadJSZip(){
-  return window.JSZip ? Promise.resolve() : new Promise((ok,no)=>{ const s=document.createElement('script');
-    s.src='vendor/jszip.min.js'; s.onload=ok; s.onerror=()=>no(new Error('Could not load the zip reader. Try watchlist.csv instead.')); document.head.appendChild(s); });
-}
-async function handleFile(file){
-  if(!file) return;
-  try{
-    let txt;
-    if(/\.zip$/i.test(file.name) || file.type.includes('zip')){
-      toast('Reading zip…'); await loadJSZip();
-      const z=await JSZip.loadAsync(file);
-      const e=Object.values(z.files).find(f=>/(^|\/)watchlist\.csv$/i.test(f.name));
-      if(!e) throw new Error('No watchlist.csv inside this zip.');
-      txt=await e.async('string');
-    } else txt=await file.text();
-    setFilms(filmsFromCSV(txt));
-  }catch(err){ toast(err.message||'Could not read that file'); }
-}
-
-function tab(name){
-  for(const n of ['history','library','import']){
-    $('tab-'+n).setAttribute('aria-selected', n===name); $('p-'+n).hidden = n!==name;
-  }
-}
-
-/* events */
-$('shuffle').addEventListener('click', shuffle);
-$('watched').addEventListener('click', ()=>{ if(!cur) return; const was=isW(cur.id); toggleW(cur.id); toast(was?'Back on your list':'Marked as watched'); });
-$('back').addEventListener('click', ()=>{ if(spinning) return; const h=S.history.map(x=>byId(x.id)).filter(Boolean); const i=h.findIndex(f=>cur&&f.id===cur.id); const p=h[i+1]||h[0]; if(p){cur=p;paint(p);} });
-$('chips').addEventListener('click', e=>{ const b=e.target.closest('[data-d]'); if(!b) return; decade=b.dataset.d; chips(); });
-document.addEventListener('click', e=>{ const b=e.target.closest('[data-w]'); if(b) toggleW(b.dataset.w); });
-for(const n of ['history','library','import']) $('tab-'+n).addEventListener('click', ()=>tab(n));
-$('q').addEventListener('input', render);
-$('file').addEventListener('change', e=>{ handleFile(e.target.files[0]); e.target.value=''; });
-const drop=$('drop');
-drop.addEventListener('dragover', e=>{ e.preventDefault(); drop.classList.add('over'); });
-drop.addEventListener('dragleave', ()=>drop.classList.remove('over'));
-drop.addEventListener('drop', e=>{ e.preventDefault(); drop.classList.remove('over'); handleFile(e.dataTransfer.files[0]); });
-$('addPaste').addEventListener('click', ()=>{
-  const lines=$('paste').value.split(/\n/).map(s=>s.trim()).filter(Boolean);
-  const add=lines.map(l=>{ const m=l.match(/^(.*?)[\s,]*\(?((?:18|19|20)\d\d)\)?\s*$/); return m?mk(m[1].trim(),m[2],''):mk(l,null,''); });
-  if(!add.length) return;
-  setFilms([...(S.sample?[]:S.films), ...add]); $('paste').value='';
-});
-let armed=false;
-$('reset').addEventListener('click', e=>{
-  if(!armed){ armed=true; e.currentTarget.textContent='Tap again to clear'; setTimeout(()=>{armed=false; $('reset').textContent='Clear all data';},3000); return; }
-  try{localStorage.removeItem(KEY)}catch(_){} S=load(); cur=null; armed=false; $('reset').textContent='Clear all data'; render(); paint(null); toast('Cleared');
-});
-document.addEventListener('keydown', e=>{ if(e.code==='Space' && !/INPUT|TEXTAREA|BUTTON/.test(e.target.tagName)){ e.preventDefault(); shuffle(); } });
-
-/* install + offline */
-{
-  const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
-  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  let dismissed = false, promptEvent = null;
-  try{ dismissed = localStorage.getItem('reelpick.install') === 'no'; }catch(e){}
-  const offer = text => { if(standalone || dismissed) return; $('installText').textContent = text; $('install').hidden = false; };
-  if(ios) offer('Tap Share, then Add to Home Screen. Import your list after installing.');
-  addEventListener('beforeinstallprompt', e => { e.preventDefault(); promptEvent = e; $('installGo').hidden = false; offer('Full screen, works offline.'); });
-  addEventListener('appinstalled', () => { $('install').hidden = true; });
-  $('installGo').addEventListener('click', async () => { if(!promptEvent) return; promptEvent.prompt(); await promptEvent.userChoice; promptEvent = null; $('install').hidden = true; });
-  $('installX').addEventListener('click', () => { $('install').hidden = true; try{ localStorage.setItem('reelpick.install','no'); }catch(e){} });
-  if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
-  if(standalone && navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(()=>{});
-}
-
-render();
-const last = S.history[0] && byId(S.history[0].id);
-if(last){ cur=last; paint(last); } else shuffle();
-}
-</script>
+<dialog id="filmSheet" aria-label="Film details"></dialog>
+<dialog id="filterSheet" aria-label="Filters"></dialog>
+<dialog id="threeSheet" aria-label="Pick 3"></dialog>
+<div class="toast" id="toast" role="status"></div>
+<script src="app.js?v=2"></script>
 </body>
 </html>
