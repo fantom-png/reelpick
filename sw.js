@@ -1,8 +1,8 @@
 // With every change bump VERSION here and the ?v= numbers here and in index.html, so installed apps update.
 const IMAGES = 'reelpick-images', MAX_IMAGES = 800;
-const VERSION = 'reelpick-2';
+const VERSION = 'reelpick-3';
 const FILES = [
-  './', 'app.css?v=2', 'app.js?v=2', 'manifest.webmanifest', 'vendor/jszip.min.js',
+  './', 'app.css?v=3', 'app.js?v=3', 'manifest.webmanifest', 'vendor/jszip.min.js',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png',
   'fonts/inter-latin-wght-normal.woff2', 'fonts/inter-latin-ext-wght-normal.woff2',
   'fonts/instrument-serif-latin-400-normal.woff2', 'fonts/instrument-serif-latin-400-italic.woff2',

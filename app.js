@@ -46,6 +46,7 @@ const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(
 
 function scoreWiki(f, p){
   const base = p.title.replace(/\s*\([^)]*\)\s*$/,''), paren = p.title.slice(base.length), desc = p.description||'', intro = (p.extract||'').slice(0,400);
+  if(/disambiguation/i.test(paren) || /topics referred to by/i.test(desc)) return 0;
   if(!/film|movie|documentary|anime|mini-?series|television|special/i.test(paren+' '+desc+' '+intro.slice(0,250))) return 0;
   if(/novel|soundtrack|album|song|actor|actress|director\b(?!.*film by)|franchise|film series/i.test(desc) && !/film (by|directed)|^\d{4}.*film/i.test(desc)) return 0;
   let s = 0;
