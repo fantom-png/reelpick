@@ -1,8 +1,8 @@
 // With every change bump VERSION here and the ?v= numbers here and in index.html, so installed apps update.
 const IMAGES = 'reelpick-images', MAX_IMAGES = 600;
-const VERSION = 'reelpick-4';
+const VERSION = 'reelpick-5';
 const FILES = [
-  './', 'app.css?v=4', 'app.js?v=4', 'manifest.webmanifest',
+  './', 'app.css?v=5', 'app.js?v=5', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png',
   'fonts/inter-latin-wght-normal.woff2',
   'fonts/instrument-serif-latin-400-normal.woff2', 'fonts/instrument-serif-latin-400-italic.woff2'
@@ -14,7 +14,7 @@ self.addEventListener('activate', e => e.waitUntil(
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
   const url = new URL(e.request.url);
-  if (/^(upload\.wikimedia\.org|image\.tmdb\.org)$/.test(url.hostname) && e.request.destination === 'image' && e.request.mode === 'cors') {
+  if (/^((upload|thumb)\.wikimedia\.org|image\.tmdb\.org)$/.test(url.hostname) && e.request.destination === 'image' && e.request.mode === 'cors') {
     e.respondWith(poster(e.request));
     return;
   }

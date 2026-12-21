@@ -140,7 +140,7 @@ function onMeta(id){
 /* drawing */
 function hue(s){ let h=0; for(const c of s) h=(h*31+c.charCodeAt(0))>>>0; return h; }
 function colors(f){ const h=hue(f.name+f.year), a=h%360, b=(a+40+(h>>9)%80)%360; return `--c1:hsl(${a} 40% 20%);--c2:hsl(${b} 50% 42%)`; }
-const img = f => { const u = M.get(f.id)?.img||''; return /^https:\/\/(upload\.wikimedia\.org|image\.tmdb\.org)\//.test(u) ? u : ''; };
+const img = f => { const u = M.get(f.id)?.img||''; return /^https:\/\/((upload|thumb)\.wikimedia\.org|image\.tmdb\.org)\//.test(u) ? u : ''; };
 const small = u => u.replace('.org/t/p/w500/', '.org/t/p/w342/');
 function tile(f, eager, big){
   const src = img(f), u = big ? src : small(src);
